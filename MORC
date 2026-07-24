@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Moment of Resistance — RC Beam (LSM, IS 456:2000)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --g-900:#0B3B2E;
+    --g-800:#0F4A38;
+    --g-700:#146C4F;
+    --g-600:#1B8F63;
+    --g-500:#22A876;
+    --mint-500:#4FD9A0;
+    --mint-300:#8EEFC3;
+    --mint-100:#D8FBEA;
+    --mint-50:#EFFDF6;
+    --white:#FFFFFF;
+    --ink:#0E2B22;
+    --text-mid:#4B7566;
+    --text-dim:#8FB8A8;
+    --border:#D3F0E1;
+    --amber-bg:#FDF0DE; --amber-tx:#B5690A;
+    --teal-bg:#E1F5F5; --teal-tx:#0E7C86;
+    --shadow: 0 8px 28px rgba(20,108,79,0.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 500px at 8% -10%, rgba(79,217,160,0.20), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(27,143,99,0.14), transparent 55%),
+      linear-gradient(180deg, #FBFEFC 0%, #F2FBF6 55%, #EEFAF4 100%);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  sub{font-size:0.72em;}
+  .var{font-style:italic;font-family:'IBM Plex Mono',monospace;}
+
+  header.top{
+    position:relative;overflow:hidden;
+    background:linear-gradient(120deg, var(--g-700) 0%, var(--g-500) 55%, var(--mint-500) 100%);
+    border-radius:18px;
+    padding:24px 30px;
+    margin-bottom:24px;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    flex-wrap:wrap;gap:12px;
+    box-shadow:0 14px 34px rgba(11,59,46,0.28);
+  }
+  .droplet-deco{
+    position:absolute;top:16px;right:28px;font-size:26px;opacity:0.55;
+    animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+  }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+  .title-block h1{
+    font-family:'Archivo Black',sans-serif;
+    font-weight:400;font-size:27px;letter-spacing:0.4px;text-transform:uppercase;
+    margin:0 0 6px 0;color:#fff;
+  }
+  .title-block .sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:rgba(255,255,255,0.88);letter-spacing:0.6px;
+  }
+  .rev{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,0.78);
+    text-align:right;line-height:1.7;
+  }
+  .rev b{color:#fff;}
+
+  .layout{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start;}
+  @media (max-width:920px){ .layout{grid-template-columns:1fr;} }
+
+  /* ---- ripple ---- */
+  .ripple-target{position:relative;overflow:hidden;}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);pointer-events:none;animation:rippleAnim .65s ease-out;}
+  @keyframes rippleAnim{ to{transform:scale(1); opacity:0;} }
+
+  /* ---- stepper ---- */
+  .steps-nav{
+    display:flex;gap:6px;margin-bottom:18px;background:var(--white);
+    border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:var(--shadow);
+  }
+  .steps-nav button{
+    flex:1;background:transparent;border:none;color:var(--text-dim);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:10px 4px;
+    cursor:pointer;border-radius:8px;position:relative;
+    transition:background .22s ease,color .22s ease,transform .15s ease;
+  }
+  .steps-nav button .num{display:block;font-size:13px;font-weight:600;margin-bottom:2px;}
+  .steps-nav button.active{
+    background:linear-gradient(120deg, var(--g-600), var(--mint-500));
+    color:#fff;box-shadow:0 6px 16px rgba(27,143,99,0.35);
+  }
+  .steps-nav button.done{color:var(--g-700);}
+  .steps-nav button.done .num::after{content:" ✓";}
+  .steps-nav button:not(.active):hover{background:var(--mint-50);color:var(--g-700);transform:translateY(-1px);}
+
+  .panel{
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:var(--shadow);
+  }
+  .panel.anim{animation:fadeSlide .35s ease;}
+  @keyframes fadeSlide{
+    from{opacity:0;transform:translateY(6px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .panel h2{
+    font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;
+    margin:0 0 5px 0;color:var(--ink);
+  }
+  .panel .hint{font-size:12.5px;color:var(--text-mid);margin-bottom:18px;line-height:1.55;}
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    color:var(--g-700);margin-bottom:6px;letter-spacing:0.2px;font-weight:600;
+  }
+  .field label .unit{color:var(--text-dim);font-weight:400;}
+  select, input[type=number]{
+    width:100%;background:var(--mint-50);border:1.5px solid var(--border);
+    color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:14px;
+    padding:10px 12px;border-radius:10px;outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  select:hover, input[type=number]:hover{border-color:var(--mint-500);}
+  select:focus, input[type=number]:focus{
+    border-color:var(--g-600);background:#fff;
+    box-shadow:0 0 0 4px rgba(27,143,99,0.14);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  /* ---- custom dropdown (for subscript-rich options) ---- */
+  .dropdown{position:relative;}
+  .dropdown-trigger{
+    width:100%;text-align:left;background:var(--mint-50);border:1.5px solid var(--border);
+    border-radius:10px;padding:10px 12px;cursor:pointer;font-family:'IBM Plex Mono',monospace;
+    font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .dropdown-trigger:hover{border-color:var(--mint-500);}
+  .dropdown.open .dropdown-trigger{border-color:var(--g-600);box-shadow:0 0 0 4px rgba(27,143,99,0.14);}
+  .dd-arrow{color:var(--text-mid);font-size:11px;transition:transform .2s ease;flex-shrink:0;}
+  .dropdown.open .dd-arrow{transform:rotate(180deg);}
+  .dropdown-menu{
+    position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;
+    border:1.5px solid var(--border);border-radius:10px;box-shadow:0 14px 30px rgba(11,59,46,0.18);
+    z-index:30;overflow:hidden;max-height:0;opacity:0;pointer-events:none;
+    transition:max-height .25s ease, opacity .2s ease;
+  }
+  .dropdown.open .dropdown-menu{max-height:320px;opacity:1;pointer-events:auto;overflow-y:auto;}
+  .dropdown-item{
+    padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;cursor:pointer;
+    color:var(--ink);transition:background .15s ease;
+  }
+  .dropdown-item:hover{background:var(--mint-100);}
+  .dropdown-item.selected{background:var(--mint-50);font-weight:600;}
+
+  .radio-group{display:flex;flex-direction:column;gap:9px;margin-bottom:14px;}
+  .radio-opt{
+    border:1.5px solid var(--border);border-radius:12px;padding:11px 13px;
+    cursor:pointer;background:var(--mint-50);
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .15s ease;
+  }
+  .radio-opt:hover{transform:translateY(-1px);border-color:var(--mint-500);}
+  .radio-opt.active{
+    border-color:var(--g-600);background:linear-gradient(120deg,#fff,var(--mint-100));
+    box-shadow:0 6px 18px rgba(27,143,99,0.14);
+  }
+  .radio-opt .rlabel{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink);font-weight:500;}
+  .radio-opt .rdesc{font-size:11.5px;color:var(--text-mid);margin-top:4px;margin-left:22px;line-height:1.45;}
+  .radio-opt input{accent-color:var(--g-600);width:15px;height:15px;}
+  .sub-fields{margin-top:11px;padding-top:11px;border-top:1px dashed var(--border);}
+
+  .nav-btns{display:flex;justify-content:space-between;margin-top:22px;gap:10px;}
+  button.btn{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.3px;font-weight:600;
+    padding:11px 20px;border-radius:10px;cursor:pointer;border:none;
+    background:linear-gradient(120deg, var(--g-600), var(--mint-500));
+    color:#fff;
+    box-shadow:0 6px 16px rgba(27,143,99,0.28);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  button.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(27,143,99,0.38);}
+  button.btn:active{transform:translateY(0);}
+  button.btn.ghost{
+    background:var(--white);color:var(--g-700);border:1.5px solid var(--border);
+    box-shadow:none;
+  }
+  button.btn.ghost:hover{background:var(--mint-50);border-color:var(--mint-500);box-shadow:none;transform:translateY(-1px);}
+  button.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  /* ---- right side: diagram + calc sheet ---- */
+  .right-col{display:flex;flex-direction:column;gap:18px;}
+  .diagram-card{
+    background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px 20px 12px;box-shadow:var(--shadow);
+  }
+  .diagram-card .dc-head{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
+  }
+  .diagram-card h2{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0;color:var(--ink);}
+  .diagram-card .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--g-700);
+    background:var(--mint-100);padding:4px 10px;border-radius:20px;font-weight:600;
+  }
+  svg{width:100%;height:auto;display:block;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 2px 4px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-mid);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:11px;height:11px;display:inline-block;border-radius:3px;}
+
+  /* calc sheet */
+  .calc-sheet{
+    background:var(--white);color:var(--ink);border-radius:var(--radius);
+    padding:22px 24px;border:1px solid var(--border);box-shadow:var(--shadow);
+  }
+  .calc-sheet.anim{animation:fadeSlide .35s ease;}
+  .calc-sheet h2{
+    font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 14px 0;color:var(--ink);
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+  }
+  .calc-sheet h2 .status{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;
+    padding:4px 11px;border-radius:20px;letter-spacing:0.3px;
+  }
+  .status.under{background:var(--mint-100);color:var(--g-700);}
+  .status.over{background:var(--amber-bg);color:var(--amber-tx);}
+  .status.balanced{background:var(--teal-bg);color:var(--teal-tx);}
+  .status.pending{background:var(--mint-50);color:var(--text-dim);}
+
+  .calc-line{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:32px;
+    display:grid;grid-template-columns:180px 1fr;gap:10px;
+    border-bottom:1px solid var(--mint-50);
+  }
+  .calc-line .k{color:var(--text-mid);}
+  .calc-line .v{color:var(--ink);font-weight:600;}
+  .calc-line .v .formula{font-weight:400;color:var(--text-dim);font-size:11.5px;margin-left:6px;}
+  .divider{border:none;border-top:1px dashed var(--border);margin:12px 0;}
+  .mr-result{
+    margin-top:10px;padding:16px 18px;
+    background:linear-gradient(120deg, var(--mint-100), #fff);
+    border:1.5px solid var(--mint-300);
+    border-radius:12px;
+  }
+  .mr-result .big{
+    font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--g-700);
+  }
+  .mr-result .cap{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-mid);margin-top:4px;}
+
+  .empty-note{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="droplet-deco">💧</div>
+    <div class="title-block">
+      <h1>Moment of Resistance — RC Beam</h1>
+      <div class="sub">LIMIT STATE METHOD · IS 456:2000 · SINGLY REINFORCED SECTION</div>
+    </div>
+    <div class="rev">
+      SHEET <b>01/01</b><br>
+      METHOD <b>LSM · CL. 38 / ANNEX G</b>
+    </div>
+  </header>
+
+  <div class="steps-nav" id="stepsNav"></div>
+
+  <div class="layout">
+    <div class="panel" id="stepPanel"></div>
+
+    <div class="right-col">
+      <div class="diagram-card">
+        <div class="dc-head">
+          <h2>Cross-section — to scale</h2>
+          <span class="tag" id="diagTag">b × D</span>
+        </div>
+        <div id="svgHolder"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="calc-sheet" id="calcSheet"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- DATA TABLES ---------------- */
+const FCK = { M15:15, M20:20, M25:25, M30:30, M35:35, M40:40, M45:45, M50:50 };
+const FY = { Fe250:250, Fe415:415, Fe500:500 };
+const EXPOSURE_COVER = { mild:20, moderate:30, severe:45, verysevere:50, extreme:75 };
+const EXPOSURE_LABEL = {
+  mild:"Mild — 20 mm", moderate:"Moderate — 30 mm", severe:"Severe — 45 mm",
+  verysevere:"Very severe — 50 mm", extreme:"Extreme — 75 mm"
+};
+
+/* ---------------- STATE ---------------- */
+let state = {
+  step: 1,
+  concreteGrade:'M20', steelGrade:'Fe415',
+  b:230, D:450, numBars:3, dia:16,
+  edMethod:'direct',
+  effCoverDirect:40, clearCoverInput:30, exposure:'moderate'
+};
+
+const stepsMeta = [
+  {n:1, label:'Materials'},
+  {n:2, label:'Geometry & bars'},
+  {n:3, label:'Effective depth'},
+  {n:4, label:'Result'}
+];
+
+/* ---------------- DERIVED CALCS ---------------- */
+function derive(){
+  const fck = FCK[state.concreteGrade];
+  const fy = FY[state.steelGrade];
+  const Ast = state.numBars * (Math.PI/4) * state.dia * state.dia;
+
+  let clearCover=null, effCover=null;
+  if(state.edMethod==='direct'){
+    effCover = state.effCoverDirect;
+  } else if(state.edMethod==='clearcover'){
+    clearCover = state.clearCoverInput;
+    effCover = clearCover + state.dia/2;
+  } else if(state.edMethod==='exposure'){
+    clearCover = EXPOSURE_COVER[state.exposure];
+    effCover = clearCover + state.dia/2;
+  }
+  const d = state.D - effCover;
+
+  const xu = (0.87*fy*Ast) / (0.36*fck*state.b);
+  const xu_max = (700*d) / (1100 + 0.87*fy);
+
+  const tol = Math.max(0.5, 0.01*xu_max);
+  let type, MR;
+  if(xu < xu_max - tol){
+    type = 'under';
+    MR = 0.87*fy*Ast*(d - 0.42*xu);
+  } else if(xu > xu_max + tol){
+    type = 'over';
+    MR = 0.36*fck*state.b*xu_max*(d - 0.42*xu_max);
+  } else {
+    type = 'balanced';
+    MR = 0.36*fck*state.b*xu_max*(d - 0.42*xu_max);
+  }
+  const MR_kNm = MR/1e6;
+
+  return {fck, fy, Ast, clearCover, effCover, d, xu, xu_max, type, MR_kNm};
+}
+
+/* ---------------- ANIM / RIPPLE HELPERS ---------------- */
+function triggerAnim(el){
+  el.classList.remove('anim');
+  void el.offsetWidth;
+  el.classList.add('anim');
+}
+function addRipple(el, evt){
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 1.3;
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const isSolid = el.classList.contains('btn') && !el.classList.contains('ghost');
+  ripple.style.background = isSolid ? 'rgba(255,255,255,0.55)' : 'rgba(20,108,79,0.16)';
+  ripple.style.width = ripple.style.height = size + 'px';
+  const x = (evt.clientX - rect.left) - size/2;
+  const y = (evt.clientY - rect.top) - size/2;
+  ripple.style.left = x + 'px';
+  ripple.style.top = y + 'px';
+  el.appendChild(ripple);
+  setTimeout(()=>ripple.remove(), 650);
+}
+function closeAllDropdowns(){
+  document.querySelectorAll('.dropdown.open').forEach(d=>d.classList.remove('open'));
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.dropdown')) closeAllDropdowns(); });
+
+/* ---------------- RENDER: STEPS NAV ---------------- */
+function renderStepsNav(){
+  const nav = document.getElementById('stepsNav');
+  nav.innerHTML = stepsMeta.map(s=>{
+    const cls = s.n===state.step ? 'active' : (s.n<state.step?'done':'');
+    return `<button class="ripple-target ${cls}" data-step="${s.n}"><span class="num">${String(s.n).padStart(2,'0')}</span>${s.label}</button>`;
+  }).join('');
+  nav.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      addRipple(btn, e);
+      const n = parseInt(btn.dataset.step);
+      if(n <= state.step || n===state.step+1){ state.step=n; renderAll(); }
+    });
+  });
+}
+
+/* ---------------- RENDER: STEP PANEL ---------------- */
+function renderStepPanel(){
+  const p = document.getElementById('stepPanel');
+  if(state.step===1) p.innerHTML = step1Html();
+  else if(state.step===2) p.innerHTML = step2Html();
+  else if(state.step===3) p.innerHTML = step3Html();
+  else p.innerHTML = step4Html();
+  wireStepInputs();
+  triggerAnim(p);
+}
+
+function gradeDropdown(id, table, unitLabel, subLabel, selected){
+  const rows = Object.keys(table).map(g=>
+    `<div class="dropdown-item ripple-target ${g===selected?'selected':''}" data-value="${g}">${g} &nbsp;·&nbsp; ${subLabel} = ${table[g]} N/mm²</div>`
+  ).join('');
+  return `
+    <div class="dropdown" id="${id}">
+      <button type="button" class="dropdown-trigger ripple-target">
+        <span>${selected} &nbsp;·&nbsp; ${subLabel} = ${table[selected]} N/mm²</span>
+        <span class="dd-arrow">▾</span>
+      </button>
+      <div class="dropdown-menu">${rows}</div>
+    </div>
+  `;
+}
+
+function step1Html(){
+  return `
+    <h2>01 · Material strengths</h2>
+    <div class="hint">Select the concrete and steel grade to use. <span class="var">F<sub>ck</sub></span> and <span class="var">F<sub>y</sub></span> are read directly from these.</div>
+    <div class="field">
+      <label>CHARACTERISTIC STRENGTH OF CONCRETE — F<sub>ck</sub></label>
+      ${gradeDropdown('concreteDropdown', FCK, 'N/mm²', 'F<sub>ck</sub>', state.concreteGrade)}
+    </div>
+    <div class="field">
+      <label>YIELD STRENGTH OF STEEL BAR — F<sub>y</sub></label>
+      ${gradeDropdown('steelDropdown', FY, 'N/mm²', 'F<sub>y</sub>', state.steelGrade)}
+    </div>
+    <div class="nav-btns">
+      <button class="btn ghost ripple-target" disabled>← Back</button>
+      <button class="btn ripple-target" id="nextBtn">Next: Geometry →</button>
+    </div>
+  `;
+}
+
+function step2Html(){
+  return `
+    <h2>02 · Beam geometry & tension bars</h2>
+    <div class="hint">Overall breadth <span class="var">b</span> and depth <span class="var">D</span>, plus the tension reinforcement. <span class="var">A<sub>st</sub></span> = n·(π/4)·<span class="var">φ</span>².</div>
+    <div class="row2">
+      <div class="field"><label>BREADTH b <span class="unit">(mm)</span></label>
+        <input type="number" id="b" value="${state.b}" min="1"></div>
+      <div class="field"><label>OVERALL DEPTH D <span class="unit">(mm)</span></label>
+        <input type="number" id="D" value="${state.D}" min="1"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>NUMBER OF BARS n</label>
+        <input type="number" id="numBars" value="${state.numBars}" min="1" step="1"></div>
+      <div class="field"><label>BAR DIAMETER φ <span class="unit">(mm)</span></label>
+        <input type="number" id="dia" value="${state.dia}" min="1"></div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn ghost ripple-target" id="backBtn">← Back</button>
+      <button class="btn ripple-target" id="nextBtn">Next: Effective depth →</button>
+    </div>
+  `;
+}
+
+function step3Html(){
+  const m = state.edMethod;
+  return `
+    <h2>03 · Effective depth, d</h2>
+    <div class="hint">Choose whichever quantity your problem statement gives you. All three converge on <span class="var">d</span> = <span class="var">D</span> − <span class="var">d′</span>.</div>
+    <div class="radio-group">
+      <label class="radio-opt ripple-target ${m==='direct'?'active':''}">
+        <div class="rlabel"><input type="radio" name="edMethod" value="direct" ${m==='direct'?'checked':''}> Effective cover d′ is given directly</div>
+        <div class="rdesc">d = D − d′</div>
+        ${m==='direct'?`<div class="sub-fields field" style="margin-bottom:0;">
+          <label>EFFECTIVE COVER d′ <span class="unit">(mm)</span></label>
+          <input type="number" id="effCoverDirect" value="${state.effCoverDirect}" min="0">
+        </div>`:''}
+      </label>
+
+      <label class="radio-opt ripple-target ${m==='clearcover'?'active':''}">
+        <div class="rlabel"><input type="radio" name="edMethod" value="clearcover" ${m==='clearcover'?'checked':''}> Clear cover is given</div>
+        <div class="rdesc">d′ = clear cover + φ/2, then d = D − d′</div>
+        ${m==='clearcover'?`<div class="sub-fields field" style="margin-bottom:0;">
+          <label>CLEAR COVER <span class="unit">(mm)</span></label>
+          <input type="number" id="clearCoverInput" value="${state.clearCoverInput}" min="0">
+        </div>`:''}
+      </label>
+
+      <label class="radio-opt ripple-target ${m==='exposure'?'active':''}">
+        <div class="rlabel"><input type="radio" name="edMethod" value="exposure" ${m==='exposure'?'checked':''}> Exposure condition is given (IS 456:2000, Table 16)</div>
+        <div class="rdesc">clear cover from Table 16 → d′ = clear cover + φ/2 → d = D − d′</div>
+        ${m==='exposure'?`<div class="sub-fields field" style="margin-bottom:0;">
+          <label>EXPOSURE CONDITION</label>
+          <select id="exposure">
+            ${Object.keys(EXPOSURE_LABEL).map(k=>`<option value="${k}" ${k===state.exposure?'selected':''}>${EXPOSURE_LABEL[k]}</option>`).join('')}
+          </select>
+        </div>`:''}
+      </label>
+    </div>
+    <div class="nav-btns">
+      <button class="btn ghost ripple-target" id="backBtn">← Back</button>
+      <button class="btn ripple-target" id="nextBtn">Next: Calculate →</button>
+    </div>
+  `;
+}
+
+function step4Html(){
+  const r = derive();
+  const typeLabel = r.type==='under' ? 'Under-reinforced' : r.type==='over' ? 'Over-reinforced' : 'Balanced';
+  const typeColor = r.type==='under' ? 'var(--g-700)' : r.type==='over' ? 'var(--amber-tx)' : 'var(--teal-tx)';
+  return `
+    <h2>04 · Classification & moment of resistance</h2>
+    <div class="hint"><span class="var">x<sub>u</sub></span> (force equilibrium) is compared against <span class="var">x<sub>u,max</sub></span> (strain compatibility) to classify the section.</div>
+
+    <div class="field" style="background:var(--mint-50);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;">
+      <label style="margin-bottom:8px;">CLASSIFICATION</label>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:${typeColor};">
+        ${typeLabel} section
+      </div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-mid);margin-top:6px;">
+        x<sub>u</sub> = ${r.xu.toFixed(1)} mm &nbsp;vs&nbsp; x<sub>u,max</sub> = ${r.xu_max.toFixed(1)} mm
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:14px;">
+      ${r.type==='under'
+        ? 'x<sub>u</sub> &lt; x<sub>u,max</sub> → steel yields first. M<sub>ur</sub> = 0.87·F<sub>y</sub>·A<sub>st</sub>·(d − 0.42·x<sub>u</sub>).'
+        : r.type==='over'
+        ? 'x<sub>u</sub> &gt; x<sub>u,max</sub> → concrete would crush before steel yields. Capacity capped at the balanced section: M<sub>ur</sub> = 0.36·F<sub>ck</sub>·b·x<sub>u,max</sub>·(d − 0.42·x<sub>u,max</sub>).'
+        : 'x<sub>u</sub> = x<sub>u,max</sub> → steel yield and concrete crushing occur together. M<sub>ur</sub> = 0.36·F<sub>ck</sub>·b·x<sub>u,max</sub>·(d − 0.42·x<sub>u,max</sub>).'}
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn ghost ripple-target" id="backBtn">← Back</button>
+      <button class="btn ghost ripple-target" id="restartBtn">↺ Start over</button>
+    </div>
+  `;
+}
+
+function wireStepInputs(){
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  if(nextBtn) nextBtn.addEventListener('click', (e)=>{ addRipple(nextBtn,e); state.step = Math.min(4, state.step+1); renderAll(); });
+  if(backBtn) backBtn.addEventListener('click', (e)=>{ addRipple(backBtn,e); state.step = Math.max(1, state.step-1); renderAll(); });
+  if(restartBtn) restartBtn.addEventListener('click', (e)=>{ addRipple(restartBtn,e); state.step = 1; renderAll(); });
+
+  if(state.step===1){
+    wireGradeDropdown('concreteDropdown', (val)=>{ state.concreteGrade=val; renderStepPanel(); renderRight(); });
+    wireGradeDropdown('steelDropdown', (val)=>{ state.steelGrade=val; renderStepPanel(); renderRight(); });
+  }
+  if(state.step===2){
+    ['b','D','numBars','dia'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', e=>{
+        const v = parseFloat(e.target.value);
+        state[id] = isNaN(v) ? 0 : v;
+        renderRight();
+      });
+    });
+  }
+  if(state.step===3){
+    document.querySelectorAll('input[name=edMethod]').forEach(r=>{
+      r.addEventListener('change', e=>{ state.edMethod = e.target.value; renderStepPanel(); renderRight(); });
+    });
+    const ecd = document.getElementById('effCoverDirect');
+    if(ecd) ecd.addEventListener('input', e=>{ state.effCoverDirect = parseFloat(e.target.value)||0; renderRight(); });
+    const cci = document.getElementById('clearCoverInput');
+    if(cci) cci.addEventListener('input', e=>{ state.clearCoverInput = parseFloat(e.target.value)||0; renderRight(); });
+    const exp = document.getElementById('exposure');
+    if(exp) exp.addEventListener('change', e=>{ state.exposure = e.target.value; renderRight(); });
+  }
+}
+
+function wireGradeDropdown(id, onSelect){
+  const dd = document.getElementById(id);
+  if(!dd) return;
+  const trigger = dd.querySelector('.dropdown-trigger');
+  trigger.addEventListener('click', e=>{
+    e.stopPropagation();
+    addRipple(trigger, e);
+    const wasOpen = dd.classList.contains('open');
+    closeAllDropdowns();
+    if(!wasOpen) dd.classList.add('open');
+  });
+  dd.querySelectorAll('.dropdown-item').forEach(item=>{
+    item.addEventListener('click', e=>{
+      addRipple(item, e);
+      onSelect(item.dataset.value);
+    });
+  });
+}
+
+/* ---------------- RENDER: DIAGRAM ---------------- */
+function renderDiagram(){
+  const holder = document.getElementById('svgHolder');
+  const legend = document.getElementById('legend');
+  const tag = document.getElementById('diagTag');
+  tag.textContent = `${state.b} × ${state.D} mm`;
+
+  const W=520, H=380;
+  const padL=76, padR=64, padT=40, padB=50;
+  const availW = W-padL-padR, availH = H-padT-padB;
+  const scale = Math.min(availW/state.b, availH/state.D);
+  const bw = state.b*scale, bh = state.D*scale;
+  const ox = padL, oy = padT;
+
+  let r = null;
+  if(state.step>=3) r = derive();
+
+  const n = Math.max(1, Math.round(state.numBars));
+  const dia = state.dia;
+  const edgeCover = (state.step>=3 && r.clearCover!=null) ? r.clearCover : Math.max(20, dia);
+  const usableW = state.b - 2*edgeCover - dia;
+  const barsY = state.D - (state.step>=3 ? r.effCover : (edgeCover+dia/2));
+  let barXs = [];
+  if(n===1){ barXs=[state.b/2]; }
+  else { for(let i=0;i<n;i++){ barXs.push(edgeCover+dia/2 + (usableW*i/(n-1))); } }
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // beam outline
+  svg += `<rect x="${ox}" y="${oy}" width="${bw}" height="${bh}" rx="4" fill="#EFFDF6" stroke="#1B8F63" stroke-width="1.8"/>`;
+
+  // effective depth line
+  if(state.step>=3){
+    const dY = oy + r.d*scale;
+    svg += `<line x1="${ox}" y1="${dY}" x2="${ox+bw}" y2="${dY}" stroke="#8FB8A8" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+    svg += `<text x="${ox+bw+8}" y="${dY+4}" font-family="IBM Plex Mono" font-size="11" fill="#4B7566" font-weight="600">d</text>`;
+  }
+
+  // NA lines on step 4
+  if(state.step===4){
+    const xuY = oy + r.xu*scale;
+    const xuMaxY = oy + r.xu_max*scale;
+    svg += `<defs><pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="7" stroke="#F0A93B" stroke-width="1.6" opacity="0.6"/></pattern></defs>`;
+    svg += `<rect x="${ox}" y="${oy}" width="${bw}" height="${xuY-oy}" fill="url(#hatch)"/>`;
+    svg += `<rect x="${ox}" y="${oy}" width="${bw}" height="${xuY-oy}" fill="#F0A93B" opacity="0.06"/>`;
+    svg += `<line x1="${ox}" y1="${xuY}" x2="${ox+bw}" y2="${xuY}" stroke="#D6870A" stroke-width="2"/>`;
+    svg += `<text x="${ox-8}" y="${xuY+4}" font-family="IBM Plex Mono" font-size="11" fill="#D6870A" text-anchor="end" font-weight="600">xu</text>`;
+
+    svg += `<line x1="${ox}" y1="${xuMaxY}" x2="${ox+bw}" y2="${xuMaxY}" stroke="#146C4F" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${ox+bw+8}" y="${xuMaxY+4}" font-family="IBM Plex Mono" font-size="11" fill="#146C4F" font-weight="600">xu,max</text>`;
+  }
+
+  // bars
+  const rBar = Math.max(3.5, dia*scale/2);
+  barXs.forEach(bx=>{
+    svg += `<circle cx="${ox+bx*scale}" cy="${oy+barsY*scale}" r="${rBar}" fill="#33403A" stroke="#1E2A24" stroke-width="1.4"/>`;
+  });
+
+  const dimY = oy+bh+22;
+  svg += dimLineH(ox, ox+bw, dimY, `b = ${state.b}`);
+  const dimX = ox+bw+30;
+  svg += dimLineV(oy, oy+bh, dimX, `D = ${state.D}`);
+
+  svg += `</svg>`;
+  holder.innerHTML = svg;
+  triggerAnim(holder);
+
+  let leg = `<span><i style="background:#33403A;border-radius:50%;"></i>Tension bars (n=${n}, φ${dia})</span>`;
+  if(state.step>=3) leg += `<span><i style="background:#8FB8A8;"></i>Effective depth d</span>`;
+  if(state.step===4){
+    leg += `<span><i style="background:#D6870A;"></i>Actual N.A. depth x<sub>u</sub></span>`;
+    leg += `<span><i style="background:#146C4F;"></i>Balanced N.A. depth x<sub>u,max</sub></span>`;
+  }
+  legend.innerHTML = leg;
+}
+
+function dimLineH(x1,x2,y,label){
+  return `
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#8FB8A8" stroke-width="1"/>
+    <line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="#8FB8A8" stroke-width="1"/>
+    <line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="#8FB8A8" stroke-width="1"/>
+    <text x="${(x1+x2)/2}" y="${y+16}" font-family="IBM Plex Mono" font-size="11" fill="#4B7566" text-anchor="middle" font-weight="600">${label} mm</text>
+  `;
+}
+function dimLineV(y1,y2,x,label){
+  return `
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#8FB8A8" stroke-width="1"/>
+    <line x1="${x-4}" y1="${y1}" x2="${x+4}" y1="${y1}" stroke="#8FB8A8" stroke-width="1"/>
+    <line x1="${x-4}" y1="${y2}" x2="${x+4}" y2="${y2}" stroke="#8FB8A8" stroke-width="1"/>
+    <text x="${x+8}" y="${(y1+y2)/2}" font-family="IBM Plex Mono" font-size="11" fill="#4B7566" text-anchor="start" font-weight="600" transform="rotate(90 ${x+8} ${(y1+y2)/2})">${label} mm</text>
+  `;
+}
+
+/* ---------------- RENDER: CALC SHEET ---------------- */
+function renderCalcSheet(){
+  const el = document.getElementById('calcSheet');
+  if(state.step===1){
+    const fck = FCK[state.concreteGrade], fy = FY[state.steelGrade];
+    el.innerHTML = `
+      <h2>Working values <span class="status pending">step 1 of 4</span></h2>
+      <div class="calc-line"><span class="k">F<sub>ck</sub></span><span class="v">${fck} N/mm² <span class="formula">(${state.concreteGrade})</span></span></div>
+      <div class="calc-line"><span class="k">F<sub>y</sub></span><span class="v">${fy} N/mm² <span class="formula">(${state.steelGrade})</span></span></div>
+      <hr class="divider">
+      <div class="empty-note">Geometry, bars and effective depth will populate on the following steps.</div>
+    `;
+    triggerAnim(el);
+    return;
+  }
+  if(state.step===2){
+    const Ast = state.numBars*(Math.PI/4)*state.dia*state.dia;
+    el.innerHTML = `
+      <h2>Working values <span class="status pending">step 2 of 4</span></h2>
+      <div class="calc-line"><span class="k">b</span><span class="v">${state.b} mm</span></div>
+      <div class="calc-line"><span class="k">D</span><span class="v">${state.D} mm</span></div>
+      <div class="calc-line"><span class="k">n, φ</span><span class="v">${state.numBars} bars × φ${state.dia} mm</span></div>
+      <div class="calc-line"><span class="k">A<sub>st</sub></span><span class="v">${Ast.toFixed(1)} mm² <span class="formula">= n·(π/4)·φ²</span></span></div>
+      <hr class="divider">
+      <div class="empty-note">Effective depth will populate next.</div>
+    `;
+    triggerAnim(el);
+    return;
+  }
+  if(state.step===3){
+    const r = derive();
+    let coverLine = '';
+    if(state.edMethod==='direct'){
+      coverLine = `<div class="calc-line"><span class="k">effective cover d′</span><span class="v">${r.effCover} mm <span class="formula">(given directly)</span></span></div>`;
+    } else {
+      coverLine = `
+        <div class="calc-line"><span class="k">clear cover</span><span class="v">${r.clearCover} mm ${state.edMethod==='exposure'?`<span class="formula">(Table 16, ${EXPOSURE_LABEL[state.exposure]})</span>`:''}</span></div>
+        <div class="calc-line"><span class="k">effective cover d′</span><span class="v">${r.effCover.toFixed(1)} mm <span class="formula">= clear cover + φ/2</span></span></div>
+      `;
+    }
+    el.innerHTML = `
+      <h2>Working values <span class="status pending">step 3 of 4</span></h2>
+      ${coverLine}
+      <div class="calc-line"><span class="k">effective depth d</span><span class="v">${r.d.toFixed(1)} mm <span class="formula">= D − d′</span></span></div>
+      <hr class="divider">
+      <div class="empty-note">Neutral-axis depths and moment of resistance will populate on the final step.</div>
+    `;
+    triggerAnim(el);
+    return;
+  }
+  // step 4
+  const r = derive();
+  const statusCls = r.type==='under' ? 'under' : r.type==='over' ? 'over' : 'balanced';
+  const statusLabel = r.type==='under' ? 'Under-reinforced' : r.type==='over' ? 'Over-reinforced' : 'Balanced';
+  const mrFormula = r.type==='under'
+      ? `M<sub>ur</sub> = 0.87·F<sub>y</sub>·A<sub>st</sub>·(d − 0.42·x<sub>u</sub>)`
+      : `M<sub>ur</sub> = 0.36·F<sub>ck</sub>·b·x<sub>u,max</sub>·(d − 0.42·x<sub>u,max</sub>)`;
+
+  el.innerHTML = `
+    <h2>Calculation sheet <span class="status ${statusCls}">${statusLabel}</span></h2>
+    <div class="calc-line"><span class="k">F<sub>ck</sub>, F<sub>y</sub></span><span class="v">${r.fck}, ${r.fy}</span></div>
+    <div class="calc-line"><span class="k">A<sub>st</sub></span><span class="v">${r.Ast.toFixed(1)} mm²</span></div>
+    <div class="calc-line"><span class="k">effective depth d</span><span class="v">${r.d.toFixed(1)} mm</span></div>
+    <hr class="divider">
+    <div class="calc-line"><span class="k">actual N.A. x<sub>u</sub></span><span class="v">${r.xu.toFixed(1)} mm <span class="formula">= 0.87F<sub>y</sub>A<sub>st</sub> /(0.36F<sub>ck</sub>b)</span></span></div>
+    <div class="calc-line"><span class="k">balanced N.A. x<sub>u,max</sub></span><span class="v">${r.xu_max.toFixed(1)} mm <span class="formula">= 700d /(1100+0.87F<sub>y</sub>)</span></span></div>
+    <hr class="divider">
+    <div class="calc-line"><span class="k">lever arm</span><span class="v">${(r.type==='under' ? (r.d - 0.42*r.xu) : (r.d - 0.42*r.xu_max)).toFixed(1)} mm</span></div>
+    <div class="mr-result">
+      <div class="big">M<sub>ur</sub> = ${r.MR_kNm.toFixed(2)} kN·m</div>
+      <div class="cap">${mrFormula}</div>
+    </div>
+  `;
+  triggerAnim(el);
+}
+
+/* ---------------- MASTER RENDER ---------------- */
+function renderRight(){ renderDiagram(); renderCalcSheet(); }
+function renderAll(){ renderStepsNav(); renderStepPanel(); renderRight(); }
+
+renderAll();
+</script>
+</body>
+</html>
